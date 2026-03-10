@@ -23,7 +23,8 @@ function createWindow() {
   // 加载应用
   if (process.env.WEBPACK_DEV_SERVER_URL) {
     win.loadURL(process.env.WEBPACK_DEV_SERVER_URL);
-    if (!process.env.IS_TEST) win.webContents.openDevTools();
+    // 开发者工具
+    // if (!process.env.IS_TEST) win.webContents.openDevTools();
   } else {
     win.loadFile('index.html');
   }
