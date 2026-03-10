@@ -1,4 +1,4 @@
-# nullmonitor
+# NullMonitor
 
 ## Project setup
 ```
