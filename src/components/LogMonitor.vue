@@ -241,12 +241,32 @@ export default {
         },
 
         onStompError: (frame) => {
+          const errorMsg = frame.headers["message"] || "Unknown STOMP error";
           this.addLog({
             time: new Date().toLocaleString(),
             level: "ERROR",
-            message: `STOMP 错误: ${frame.headers["message"]}`,
+            message: `STOMP 错误: ${errorMsg}`,
           });
-          if (++this.retryCount >= this.maxRetries) this.disconnect();
+          // 判断是否为认证/权限错误
+          const isAuthError =
+            errorMsg.includes("Invalid Token") ||
+            errorMsg.includes("Invalid Admin") ||
+            errorMsg.includes("No Token")
+          if (isAuthError) {
+            // 认证错误直接断开，不再重试
+            this.disconnect();
+            // 额外提示用户检查 Token
+            this.addLog({
+              time: new Date().toLocaleString(),
+              level: "WARN",
+              message: "请检查 Token 是否正确或重新获取",
+            });
+          } else {
+            // 其他 STOMP 错误，按重试次数处理
+            if (++this.retryCount >= this.maxRetries) {
+              this.disconnect();
+            }
+          }
         },
 
         onWebSocketError: (event) => {
