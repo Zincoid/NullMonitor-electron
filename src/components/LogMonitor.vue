@@ -205,7 +205,7 @@ export default {
               const level = result.code === 200 ? "INFO" : "ERROR";
               let displayMsg = result.message;
               if (result.data && result.data.result) {
-                displayMsg += `: ${result.data.result}`;
+                displayMsg += `\n${result.data.result}`;
               }
               this.addLog({
                 time: new Date().toLocaleString(),
@@ -216,7 +216,7 @@ export default {
               this.addLog({
                 time: new Date().toLocaleString(),
                 level: "ERROR",
-                message: `解析调用响应失败: ${e.message}`,
+                message: `解析调用响应失败 - ${e.message}`,
               });
             }
           });
