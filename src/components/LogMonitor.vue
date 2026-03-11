@@ -59,6 +59,7 @@ export default {
   data() {
     return {
       serverUrl: "ws://nullbot.zincoid.online/ws",
+      token: "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJpZCI6MjY2MDE4MTE1NCwidHlwZSI6MSwiZXhwIjoxNzczMzM5NDAyfQ.ZCM4v5Vs7MKTB5wQW1tHj0tSCbadncnThqJFBLnyVdTUWc2e61hYUfzCmaQ1wY5xHcETq7D88DkqW3-ixZ5LZMEUt0Q3YnmniC9UUePvC5bj99lQt03EgM4YuaKVyb9VLQIFU6PAt2jC7V3YH_yWHIqwmet7AgfGAcBEvEqNCH5u65nRHLE7ZB5D4KvTdtjYdqiFup6MQS1EF5Da-115xTCDKLmh493Qfew_Ba2u7qRSIoYzALbx0ZCGeaGJ4XQ9uoTdlFq6lSHk90if6yXCJsuxcgOrDcJGbIMrSLMmDJHHMl3wri_5LuGDwT0dS-0zYMHsFMfCNYtMRps50UPgWg",
       stompClient: null,
       status: 0, // 0: 未连接, 1: 连接中, 2: 已连接
       logs: [],
@@ -74,6 +75,9 @@ export default {
 
       this.stompClient = new Client({
         brokerURL: this.serverUrl,
+        connectHeaders: {
+          token: `Bearer ${this.token}`,
+        },
         heartbeatIncoming: 10000,
         heartbeatOutgoing: 10000,
         connectionTimeout: 5000,
