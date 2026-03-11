@@ -1,15 +1,20 @@
 <template>
   <div id="app">
-    <!-- 自定义标题栏 -->
     <div class="title-bar" @mousedown="dragWindow">
-      <span class="title">Null Monitor - v1.0.0</span>
+      <span class="title">Null Monitor v1.0.0 - {{childServerUrl}} [{{ statusText }}]</span>
       <div class="window-controls">
         <button @click="minimizeWindow">─</button>
         <button @click="closeWindow">✕</button>
       </div>
     </div>
-    <!-- 日志监控组件 -->
-    <LogMonitor />
+    <!-- 使用子组件并监听事件 -->
+    <LogMonitor
+      ref="logMonitor"
+      @update:token="handleTokenUpdate"
+      @update:server-url="handleServerUrlUpdate"
+      @update:status="handleStatusUpdate"
+      @update:logs="handleLogsUpdate"
+    />
   </div>
 </template>
 
@@ -18,23 +23,42 @@ import LogMonitor from "./components/LogMonitor.vue";
 
 export default {
   name: "App",
-  components: {
-    LogMonitor,
+  components: { LogMonitor },
+  data() {
+    return {
+      // childUserId: "",
+      childServerUrl: "",
+      childStatus: 0, // 0:未连接, 1:连接中, 2:已连接
+    };
+  },
+  computed: {
+    statusText() {
+      const map = ["未连接", "连接中", "已连接"];
+      return map[this.childStatus] || "未知";
+    },
   },
   methods: {
+    // 事件处理方法
+    // handleUserIdUpdate(val) {
+    //   this.childUserId = val;
+    // },
+    handleServerUrlUpdate(val) {
+      this.childServerUrl = val;
+    },
+    handleStatusUpdate(val) {
+      this.childStatus = val;
+    },
+    // 窗口控制方法
     minimizeWindow() {
       window.electronAPI.minimizeWindow();
     },
     closeWindow() {
       window.electronAPI.closeWindow();
     },
-    dragWindow() {
-      // 拖动由 CSS 处理
-    },
+    dragWindow() {},
   },
 };
 </script>
-
 <style>
 * {
   margin: 0;
