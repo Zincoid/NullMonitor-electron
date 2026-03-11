@@ -67,7 +67,11 @@
         </div>
         <div class="form-item">
           <label>Token：</label>
-          <input type="text" v-model="tempToken" placeholder="登录 http://nullbot.zincoid.online/ 获取" />
+          <input
+            type="text"
+            v-model="tempToken"
+            placeholder="登录 http://nullbot.zincoid.online/ 获取"
+          />
         </div>
         <div class="dialog-actions">
           <button @click="saveSettings" class="save-btn">保存</button>
