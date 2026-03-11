@@ -2,7 +2,7 @@
   <div id="app">
     <!-- 自定义标题栏 -->
     <div class="title-bar" @mousedown="dragWindow">
-      <span class="title">NullBot Monitor</span>
+      <span class="title">Null Monitor - v1.0.0</span>
       <div class="window-controls">
         <button @click="minimizeWindow">─</button>
         <button @click="closeWindow">✕</button>
