@@ -128,7 +128,7 @@ export default {
         this.addLog({
           time: new Date().toLocaleString(),
           level: "INFO",
-          message: "已进入迷你模式 (拖动右上角按钮可移动窗口，左上角按钮退出)",
+          message: "已进入迷你模式 (拖动右上角按钮移动 点击左上角按钮退出)",
         });
       } else {
         this.addLog({
