@@ -10,8 +10,8 @@
       }" @click="handleConnectDisconnect" :disabled="status === 1">
         {{ connectButtonText }}
       </button>
-      <button class="clear-btn" @click="clearLogs">清空</button>
       <button class="settings-btn" @click="openSettings">设置</button>
+      <button class="clear-btn" @click="clearLogs">清空</button>
 
       <!-- 自动滚动开关 -->
       <div class="auto-scroll-toggle">
