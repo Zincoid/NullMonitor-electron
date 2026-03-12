@@ -36,6 +36,12 @@ function createWindow() {
   ipcMain.on('window-close', () => {
     win.close();
   });
+  ipcMain.handle('set-always-on-top', (event, flag) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (win) {
+      win.setAlwaysOnTop(flag);
+    }
+  });
 }
 
 app.whenReady().then(() => {
