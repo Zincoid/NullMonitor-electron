@@ -1,6 +1,7 @@
 <template>
-  <div class="log-monitor" :class="{ 'mini-mode': miniMode }" @dblclick="handleDoubleClick">
-    <div class="toolbar">
+  <div class="log-monitor" :class="{ 'mini-mode': miniMode }" :style="{ position: miniMode ? 'relative' : 'static' }">
+    <!-- 工具栏（迷你模式下隐藏） -->
+    <div class="toolbar" v-if="!miniMode">
       <span>服务器: {{ serverUrl }}</span>
       <button class="action-btn" :class="{
         'connect-btn': status === 0,
@@ -25,13 +26,29 @@
         </button>
       </div>
     </div>
-    <div class="log-container" ref="logContainer">
+
+    <!-- 日志显示区域 -->
+    <div class="log-container" ref="logContainer" :class="{ 'no-drag': miniMode }">
       <div v-for="(log, index) in logs" :key="index" class="log-entry" :class="{ 'log-error': log.level === 'ERROR' }">
         <span class="log-time">{{ log.time }}</span>
         <span class="log-level" :style="{ color: getLevelColor(log.level) }">[{{ log.level }}]</span>
         <span class="log-message">{{ log.message }}</span>
       </div>
     </div>
+
+    <!-- 迷你模式下的控制按钮 -->
+    <template v-if="miniMode">
+      <!-- 退出按钮（左上角） -->
+      <div class="mini-exit-button" @click="exitMiniMode" title="退出迷你模式">
+        ⤢
+      </div>
+      <!-- 拖动按钮（右上角） -->
+      <div class="drag-handle" title="拖动此区域移动窗口">
+        ⠿
+      </div>
+    </template>
+
+    <!-- 设置弹窗 -->
     <div v-if="showSettings" class="settings-modal" @click.self="closeSettings">
       <div class="settings-dialog">
         <h3>设置</h3>
@@ -111,7 +128,7 @@ export default {
         this.addLog({
           time: new Date().toLocaleString(),
           level: "INFO",
-          message: "已进入迷你模式 (双击窗口可退出)",
+          message: "已进入迷你模式 (拖动右上角按钮可移动窗口，左上角按钮退出)",
         });
       } else {
         this.addLog({
@@ -334,10 +351,9 @@ export default {
         headers: { "content-type": "text/plain" },
       });
     },
-    handleDoubleClick() {
-      if (this.miniMode) {
-        this.$emit('exit-mini');
-      }
+    // 退出迷你模式（由按钮触发）
+    exitMiniMode() {
+      this.$emit('exit-mini');
     },
   },
   beforeMount() {
@@ -363,14 +379,51 @@ export default {
   transition: padding 0.2s;
 }
 
+/* 迷你模式下的样式 */
 .log-monitor.mini-mode {
   padding: 0;
+  position: relative;
+  /* 移除全局拖动，仅通过 drag-handle 拖动 */
 }
 
 .log-monitor.mini-mode .toolbar {
   display: none;
 }
 
+/* 日志容器：禁止拖动，保留滚动 */
+.log-container {
+  flex: 1;
+  overflow-y: auto;
+  background: #252526;
+  border: 1px solid #3a3a3a;
+  padding: 8px;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 12px;
+  -webkit-app-region: no-drag;
+  /* 防止拖动，使滚动生效 */
+}
+
+/* 迷你模式下隐藏滚动条（但仍可滚轮滚动） */
+.log-monitor.mini-mode .log-container::-webkit-scrollbar {
+  display: none;
+}
+
+/* 默认滚动条样式 */
+.log-container::-webkit-scrollbar {
+  width: 8px;
+  background: #2a2a2a;
+}
+
+.log-container::-webkit-scrollbar-thumb {
+  background: #4a4a4a;
+  border-radius: 4px;
+}
+
+.log-container::-webkit-scrollbar-thumb:hover {
+  background: #5a5a5a;
+}
+
+/* 工具栏样式保持不变 */
 .toolbar {
   margin-bottom: 10px;
   display: flex;
@@ -494,41 +547,7 @@ export default {
   border-color: #444;
 }
 
-.log-container {
-  flex: 1;
-  overflow-y: auto;
-  background: #252526;
-  border: 1px solid #3a3a3a;
-  padding: 8px;
-  font-family: "Consolas", "Courier New", monospace;
-  font-size: 12px;
-}
-
-/* 迷你模式下日志容器可拖动 */
-/* .log-monitor.mini-mode .log-container {
-  -webkit-app-region: drag;
-} */
-
-/* 迷你模式下隐藏滚动条（保留鼠标滚轮滚动） */
-.log-monitor.mini-mode .log-container::-webkit-scrollbar {
-  display: none;
-}
-
-/* 默认显示滚动条（可根据需要调整） */
-.log-container::-webkit-scrollbar {
-  width: 8px;
-  background: #2a2a2a;
-}
-
-.log-container::-webkit-scrollbar-thumb {
-  background: #4a4a4a;
-  border-radius: 4px;
-}
-
-.log-container::-webkit-scrollbar-thumb:hover {
-  background: #5a5a5a;
-}
-
+/* 日志条目样式 */
 .log-entry {
   margin-bottom: 2px;
   white-space: pre-wrap;
@@ -551,6 +570,57 @@ export default {
 
 .log-message {
   color: #d4d4d4;
+}
+
+/* 迷你模式下的通用按钮样式 */
+.mini-exit-button,
+.drag-handle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: rgba(60, 60, 60, 0.8);
+  color: #fff;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  user-select: none;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.mini-exit-button {
+  left: 8px;
+  top: 8px;
+  -webkit-app-region: no-drag;
+  /* 允许点击，不影响拖动 */
+}
+
+.drag-handle {
+  right: 8px;
+  top: 8px;
+  -webkit-app-region: drag;
+  /* 可拖动区域 */
+  cursor: grab;
+}
+
+/* 鼠标移入迷你模式时按钮渐显 */
+.log-monitor.mini-mode:hover .mini-exit-button,
+.log-monitor.mini-mode:hover .drag-handle {
+  opacity: 0.6;
+}
+
+.mini-exit-button:hover,
+.drag-handle:hover {
+  opacity: 1 !important;
+  background: rgba(80, 80, 80, 0.9);
+}
+
+.drag-handle:active {
+  cursor: grabbing;
 }
 
 /* 设置弹窗样式 */
