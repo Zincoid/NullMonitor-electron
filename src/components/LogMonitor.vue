@@ -105,6 +105,22 @@ export default {
     autoScroll(newVal) {
       localStorage.setItem("log-monitor-autoScroll", newVal);
     },
+    miniMode(newVal, oldVal) {
+      if (newVal === oldVal) return;
+      if (newVal) {
+        this.addLog({
+          time: new Date().toLocaleString(),
+          level: "INFO",
+          message: "已进入迷你模式 (双击窗口可退出)",
+        });
+      } else {
+        this.addLog({
+          time: new Date().toLocaleString(),
+          level: "INFO",
+          message: "已退出迷你模式",
+        });
+      }
+    },
   },
   methods: {
     handleConnectDisconnect() {
@@ -381,16 +397,51 @@ export default {
   transition: background-color 0.2s, color 0.2s;
 }
 
-.connect-btn { background: #2e7d32; }
-.connect-btn:hover:not(:disabled) { background: #1b5e20; color: #f0f0f0; }
-.disconnect-btn { background: #c5442a; }
-.disconnect-btn:hover:not(:disabled) { background: #a33c22; color: #f0f0f0; }
-.connecting-btn { background: #ffb74d; color: #1e1e1e; cursor: not-allowed; }
-.connecting-btn:disabled { opacity: 0.7; }
-.clear-btn { background: #ed6a02; }
-.clear-btn:hover:not(:disabled) { background: #b85e00; color: #f0f0f0; }
-.settings-btn { background: #8a2be2; }
-.settings-btn:hover:not(:disabled) { background: #6a1b9a; color: #f0f0f0; }
+.connect-btn {
+  background: #2e7d32;
+}
+
+.connect-btn:hover:not(:disabled) {
+  background: #1b5e20;
+  color: #f0f0f0;
+}
+
+.disconnect-btn {
+  background: #c5442a;
+}
+
+.disconnect-btn:hover:not(:disabled) {
+  background: #a33c22;
+  color: #f0f0f0;
+}
+
+.connecting-btn {
+  background: #ffb74d;
+  color: #1e1e1e;
+  cursor: not-allowed;
+}
+
+.connecting-btn:disabled {
+  opacity: 0.7;
+}
+
+.clear-btn {
+  background: #ed6a02;
+}
+
+.clear-btn:hover:not(:disabled) {
+  background: #b85e00;
+  color: #f0f0f0;
+}
+
+.settings-btn {
+  background: #8a2be2;
+}
+
+.settings-btn:hover:not(:disabled) {
+  background: #6a1b9a;
+  color: #f0f0f0;
+}
 
 .auto-scroll-toggle {
   display: flex;
@@ -405,8 +456,14 @@ export default {
   cursor: pointer;
 }
 
-.send-area .send-btn { background: #0e639c; }
-.send-area .send-btn:hover:not(:disabled) { background: #0b4f7a; color: #f0f0f0; }
+.send-area .send-btn {
+  background: #0e639c;
+}
+
+.send-area .send-btn:hover:not(:disabled) {
+  background: #0b4f7a;
+  color: #f0f0f0;
+}
 
 .toolbar button:disabled,
 .send-area .send-btn:disabled {
@@ -462,10 +519,12 @@ export default {
   width: 8px;
   background: #2a2a2a;
 }
+
 .log-container::-webkit-scrollbar-thumb {
   background: #4a4a4a;
   border-radius: 4px;
 }
+
 .log-container::-webkit-scrollbar-thumb:hover {
   background: #5a5a5a;
 }
@@ -476,10 +535,23 @@ export default {
   word-break: break-all;
 }
 
-.log-time { color: #fcfcfc81; margin-right: 8px; }
-.log-level { font-weight: bold; margin-right: 8px; }
-.log-error { background-color: rgba(244, 135, 113, 0.1); }
-.log-message { color: #d4d4d4; }
+.log-time {
+  color: #fcfcfc81;
+  margin-right: 8px;
+}
+
+.log-level {
+  font-weight: bold;
+  margin-right: 8px;
+}
+
+.log-error {
+  background-color: rgba(244, 135, 113, 0.1);
+}
+
+.log-message {
+  color: #d4d4d4;
+}
 
 /* 设置弹窗样式 */
 .settings-modal {
@@ -552,8 +624,19 @@ export default {
   transition: background-color 0.2s;
 }
 
-.save-btn { background: #0e639c; }
-.save-btn:hover { background: #0b4f7a; }
-.cancel-btn { background: #6b6b6b; }
-.cancel-btn:hover { background: #5a5a5a; }
+.save-btn {
+  background: #0e639c;
+}
+
+.save-btn:hover {
+  background: #0b4f7a;
+}
+
+.cancel-btn {
+  background: #6b6b6b;
+}
+
+.cancel-btn:hover {
+  background: #5a5a5a;
+}
 </style>
