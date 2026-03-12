@@ -1,6 +1,6 @@
 <template>
   <div id="app">
-    <div class="title-bar">
+    <div v-if="!miniMode" class="title-bar">
       <span class="title">
         Null Monitor v1.0.0 - {{ childUserId ? `${childUserName}(${childUserId})` : '' }}
         [ <span :style="{ color: statusColor }">{{ statusText }}</span> ]
@@ -10,13 +10,23 @@
       </span>
       <div class="window-controls">
         <button @click="toggleAlwaysOnTop" :class="{ active: isAlwaysOnTop }" title="窗口置顶">📌</button>
-        <button @click="minimizeWindow">─</button>
-        <button @click="closeWindow">✕</button>
+        <button @click="toggleMiniMode" :class="{ active: miniMode }" title="迷你模式">🗗</button>
+        <button @click="minimizeWindow" title="最小化">─</button>
+        <button @click="closeWindow" title="关闭">✕</button>
       </div>
     </div>
-    <LogMonitor ref="logMonitor" class="log-monitor" @update:user-id="handleUserIdUpdate"
-      @update:user-name="handleUserNameUpdate" @update:server-url="handleServerUrlUpdate"
-      @update:status="handleStatusUpdate" @heartbeat-received="onHeartbeatReceived" @heartbeat-lost="onHeartbeatLost" />
+    <LogMonitor
+      ref="logMonitor"
+      class="log-monitor"
+      :mini-mode="miniMode"
+      @update:user-id="handleUserIdUpdate"
+      @update:user-name="handleUserNameUpdate"
+      @update:server-url="handleServerUrlUpdate"
+      @update:status="handleStatusUpdate"
+      @heartbeat-received="onHeartbeatReceived"
+      @heartbeat-lost="onHeartbeatLost"
+      @exit-mini="exitMiniMode"
+    />
   </div>
 </template>
 
@@ -34,18 +44,20 @@ export default {
       childStatus: 0, // 0:未连接, 1:连接中, 2:已连接
       isAlwaysOnTop: false,
       heartState: 'normal',
+      miniMode: false,           // 迷你模式状态
+      prevAlwaysOnTop: false,    // 进入迷你模式前保存的置顶状态
     };
   },
   computed: {
     statusText() {
-      const map = ["未连接", "连接中", "已连接"];
+      const map = ["未连接", "连接中...", "已连接"];
       return map[this.childStatus] || "未知";
     },
     statusColor() {
       switch (this.childStatus) {
-        case 0: return '#ff4d4d'; // 未连接红色
-        case 1: return '#ffb74d'; // 连接中黄色
-        case 2: return '#77d452'; // 已连接绿色
+        case 0: return '#ff4d4d';
+        case 1: return '#ffb74d';
+        case 2: return '#77d452';
         default: return '#d4d4d4';
       }
     },
@@ -74,11 +86,32 @@ export default {
     },
     toggleAlwaysOnTop() {
       const newState = !this.isAlwaysOnTop;
-      if (window.electronAPI && window.electronAPI.setAlwaysOnTop) {
+      if (window.electronAPI?.setAlwaysOnTop) {
         window.electronAPI.setAlwaysOnTop(newState);
         this.isAlwaysOnTop = newState;
+      }
+    },
+    toggleMiniMode() {
+      const newMode = !this.miniMode;
+      if (newMode) {
+        // 进入迷你模式：保存当前置顶状态，并强制置顶
+        this.prevAlwaysOnTop = this.isAlwaysOnTop;
+        if (!this.isAlwaysOnTop && window.electronAPI?.setAlwaysOnTop) {
+          window.electronAPI.setAlwaysOnTop(true);
+          this.isAlwaysOnTop = true;
+        }
       } else {
-        console.warn('electronAPI.setAlwaysOnTop 未定义');
+        // 退出迷你模式：恢复之前保存的置顶状态
+        if (window.electronAPI?.setAlwaysOnTop) {
+          window.electronAPI.setAlwaysOnTop(this.prevAlwaysOnTop);
+        }
+        this.isAlwaysOnTop = this.prevAlwaysOnTop;
+      }
+      this.miniMode = newMode;
+    },
+    exitMiniMode() {
+      if (this.miniMode) {
+        this.toggleMiniMode(); // 直接调用切换方法退出
       }
     },
     onHeartbeatReceived() {
@@ -203,16 +236,8 @@ body {
 }
 
 @keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.3);
-  }
-
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
 }
 </style>

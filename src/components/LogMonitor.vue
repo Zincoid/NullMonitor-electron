@@ -1,8 +1,7 @@
 <template>
-  <div class="log-monitor">
+  <div class="log-monitor" :class="{ 'mini-mode': miniMode }" @dblclick="handleDoubleClick">
     <div class="toolbar">
       <span>服务器: {{ serverUrl }}</span>
-      <!-- 合并后的连接/断开按钮 -->
       <button class="action-btn" :class="{
         'connect-btn': status === 0,
         'disconnect-btn': status === 2,
@@ -12,16 +11,12 @@
       </button>
       <button class="settings-btn" @click="openSettings">设置</button>
       <button class="clear-btn" @click="clearLogs">清空</button>
-
-      <!-- 自动滚动开关 -->
       <div class="auto-scroll-toggle">
         <label>
           <input type="checkbox" v-model="autoScroll" />
           自动滚动
         </label>
       </div>
-
-      <!-- 发送消息区域 -->
       <div class="send-area">
         <input type="text" v-model="sendText" placeholder="输入指令..." :disabled="status !== 2"
           @keyup.enter="sendInvoke" />
@@ -30,8 +25,6 @@
         </button>
       </div>
     </div>
-
-    <!-- 日志显示区域 -->
     <div class="log-container" ref="logContainer">
       <div v-for="(log, index) in logs" :key="index" class="log-entry" :class="{ 'log-error': log.level === 'ERROR' }">
         <span class="log-time">{{ log.time }}</span>
@@ -39,8 +32,6 @@
         <span class="log-message">{{ log.message }}</span>
       </div>
     </div>
-
-    <!-- 设置弹窗 -->
     <div v-if="showSettings" class="settings-modal" @click.self="closeSettings">
       <div class="settings-dialog">
         <h3>设置</h3>
@@ -66,15 +57,19 @@ import { Client } from "@stomp/stompjs";
 
 export default {
   name: "LogMonitor",
+  props: {
+    miniMode: {
+      type: Boolean,
+      default: false
+    }
+  },
   data() {
     return {
       userId: null,
       userName: null,
       sessionId: null,
-      serverUrl:
-        localStorage.getItem("log-monitor-serverUrl") || "ws://nullbot.zincoid.online/ws",
-      token:
-        localStorage.getItem("log-monitor-token") || "",
+      serverUrl: localStorage.getItem("log-monitor-serverUrl") || "ws://nullbot.zincoid.online/ws",
+      token: localStorage.getItem("log-monitor-token") || "",
       stompClient: null,
       status: 0, // 0: 未连接, 1: 连接中, 2: 已连接
       logs: [],
@@ -84,12 +79,10 @@ export default {
       showSettings: false,
       tempToken: "",
       tempServerUrl: "",
-      // 新增：自动滚动开关，从 localStorage 读取默认值
-      autoScroll: localStorage.getItem("log-monitor-autoScroll") !== "false", // 默认 true
+      autoScroll: localStorage.getItem("log-monitor-autoScroll") !== "false",
     };
   },
   computed: {
-    // 合并按钮的文本
     connectButtonText() {
       if (this.status === 0) return "连接";
       if (this.status === 1) return "连接中...";
@@ -109,13 +102,11 @@ export default {
     status(newVal) {
       this.$emit("update:status", newVal);
     },
-    // 监听 autoScroll 变化，保存到 localStorage
     autoScroll(newVal) {
       localStorage.setItem("log-monitor-autoScroll", newVal);
     },
   },
   methods: {
-    // 处理连接/断开按钮点击
     handleConnectDisconnect() {
       if (this.status === 0) {
         this.connect();
@@ -123,7 +114,6 @@ export default {
         this.disconnect();
       }
     },
-
     openSettings() {
       this.tempToken = this.token;
       this.tempServerUrl = this.serverUrl;
@@ -147,24 +137,17 @@ export default {
       }
       this.closeSettings();
     },
-
     connect() {
       if (this.status !== 0) return;
       this.status = 1;
-
       this.stompClient = new Client({
         brokerURL: this.serverUrl,
-        connectHeaders: {
-          token: `Bearer ${this.token}`,
-        },
+        connectHeaders: { token: `Bearer ${this.token}` },
         heartbeatIncoming: 10000,
         heartbeatOutgoing: 10000,
         connectionTimeout: 5000,
         reconnectDelay: 1000,
-        debug: (msg) => {
-          console.log(msg);
-        },
-
+        debug: (msg) => console.log(msg),
         onConnect: () => {
           this.retryCount = 0;
           this.status = 2;
@@ -224,24 +207,12 @@ export default {
               });
             }
           });
-
-          // 主动请求用户信息
-          this.stompClient.publish({
-            destination: "/ws/info",
-          });
+          this.stompClient.publish({ destination: "/ws/info" });
         },
-
-        // 在 methods 外部（或内部）的 stompClient 配置中
         onHeartbeatReceived: () => {
           this.retryCount = 0;
-          // this.addLog({
-          //   time: new Date().toLocaleString(),
-          //   level: "INFO",
-          //   message: "心跳已接收",
-          // });
-          this.$emit('heartbeat-received');  // 新增：通知父组件心跳收到
+          this.$emit('heartbeat-received');
         },
-
         onHeartbeatLost: () => {
           this.addLog({
             time: new Date().toLocaleString(),
@@ -249,9 +220,8 @@ export default {
             message: "心跳已丢失",
           });
           if (++this.retryCount >= this.maxRetries) this.disconnect();
-          this.$emit('heartbeat-lost');      // 新增：通知父组件心跳丢失
+          this.$emit('heartbeat-lost');
         },
-
         onStompError: (frame) => {
           const errorMsg = frame.headers["message"] || "Unknown STOMP error";
           this.addLog({
@@ -276,7 +246,6 @@ export default {
             }
           }
         },
-
         onWebSocketError: (event) => {
           this.addLog({
             time: new Date().toLocaleString(),
@@ -286,10 +255,8 @@ export default {
           if (++this.retryCount >= this.maxRetries) this.disconnect();
         },
       });
-
       this.stompClient.activate();
     },
-
     disconnect() {
       if (this.stompClient && this.status !== 0) {
         this.stompClient.deactivate();
@@ -314,14 +281,11 @@ export default {
         this.status = 0;
       }
     },
-
     clearLogs() {
       this.logs = [];
     },
-
     addLog(log) {
       this.logs.push(log);
-      // 仅当 autoScroll 为 true 时自动滚动
       if (this.autoScroll) {
         this.$nextTick(() => {
           const container = this.$refs.logContainer;
@@ -331,39 +295,33 @@ export default {
         });
       }
     },
-
     getLevelColor(level) {
       switch (level) {
-        case "CONNECTED":
-          return "#77d452";
-        case "DISCONNECTED":
-          return "#f48771";
-        case "ERROR":
-          return "#c5442a";
-        case "WARN":
-          return "#cca700";
-        case "INFO":
-          return "#75beff";
-        default:
-          return "#c61ef0";
+        case "CONNECTED": return "#77d452";
+        case "DISCONNECTED": return "#f48771";
+        case "ERROR": return "#c5442a";
+        case "WARN": return "#cca700";
+        case "INFO": return "#75beff";
+        default: return "#c61ef0";
       }
     },
-
     sendInvoke() {
-      if (!this.stompClient || this.status !== 2 || !this.sendText.trim())
-        return;
-
+      if (!this.stompClient || this.status !== 2 || !this.sendText.trim()) return;
       this.addLog({
         time: new Date().toLocaleString(),
         level: "INFO",
         message: "正在调用: " + this.sendText,
       });
-
       this.stompClient.publish({
         destination: "/ws/invoke",
         body: this.sendText,
         headers: { "content-type": "text/plain" },
       });
+    },
+    handleDoubleClick() {
+      if (this.miniMode) {
+        this.$emit('exit-mini');
+      }
     },
   },
   beforeMount() {
@@ -386,6 +344,15 @@ export default {
   overflow: hidden;
   background: #1e1e1e;
   padding: 10px;
+  transition: padding 0.2s;
+}
+
+.log-monitor.mini-mode {
+  padding: 0;
+}
+
+.log-monitor.mini-mode .toolbar {
+  display: none;
 }
 
 .toolbar {
@@ -394,11 +361,8 @@ export default {
   align-items: center;
   gap: 10px;
   flex-wrap: nowrap;
-  /* 改为 nowrap，禁止换行 */
   overflow: hidden;
-  /* 允许水平滚动 */
   white-space: nowrap;
-  /* 防止内部文本换行（可选） */
 }
 
 .toolbar span {
@@ -406,7 +370,6 @@ export default {
   font-size: 13px;
 }
 
-/* 基础按钮样式 */
 .toolbar button,
 .send-area .send-btn {
   border: none;
@@ -418,58 +381,17 @@ export default {
   transition: background-color 0.2s, color 0.2s;
 }
 
-/* 连接按钮样式（状态0） */
-.connect-btn {
-  background: #2e7d32;
-}
+.connect-btn { background: #2e7d32; }
+.connect-btn:hover:not(:disabled) { background: #1b5e20; color: #f0f0f0; }
+.disconnect-btn { background: #c5442a; }
+.disconnect-btn:hover:not(:disabled) { background: #a33c22; color: #f0f0f0; }
+.connecting-btn { background: #ffb74d; color: #1e1e1e; cursor: not-allowed; }
+.connecting-btn:disabled { opacity: 0.7; }
+.clear-btn { background: #ed6a02; }
+.clear-btn:hover:not(:disabled) { background: #b85e00; color: #f0f0f0; }
+.settings-btn { background: #8a2be2; }
+.settings-btn:hover:not(:disabled) { background: #6a1b9a; color: #f0f0f0; }
 
-.connect-btn:hover:not(:disabled) {
-  background: #1b5e20;
-  color: #f0f0f0;
-}
-
-/* 断开按钮样式（状态2） */
-.disconnect-btn {
-  background: #c5442a;
-}
-
-.disconnect-btn:hover:not(:disabled) {
-  background: #a33c22;
-  color: #f0f0f0;
-}
-
-/* 连接中按钮样式（状态1） */
-.connecting-btn {
-  background: #ffb74d;
-  color: #1e1e1e;
-  cursor: not-allowed;
-}
-
-.connecting-btn:disabled {
-  opacity: 0.7;
-}
-
-/* 清空按钮 */
-.clear-btn {
-  background: #ed6a02;
-}
-
-.clear-btn:hover:not(:disabled) {
-  background: #b85e00;
-  color: #f0f0f0;
-}
-
-/* 设置按钮 */
-.settings-btn {
-  background: #8a2be2;
-}
-
-.settings-btn:hover:not(:disabled) {
-  background: #6a1b9a;
-  color: #f0f0f0;
-}
-
-/* 自动滚动开关样式 */
 .auto-scroll-toggle {
   display: flex;
   align-items: center;
@@ -483,28 +405,14 @@ export default {
   cursor: pointer;
 }
 
-/* 调用按钮 */
-.send-area .send-btn {
-  background: #0e639c;
-}
+.send-area .send-btn { background: #0e639c; }
+.send-area .send-btn:hover:not(:disabled) { background: #0b4f7a; color: #f0f0f0; }
 
-.send-area .send-btn:hover:not(:disabled) {
-  background: #0b4f7a;
-  color: #f0f0f0;
-}
-
-/* 禁用按钮样式 */
 .toolbar button:disabled,
 .send-area .send-btn:disabled {
   background: #3a3a3a !important;
   color: #777 !important;
   cursor: not-allowed;
-}
-
-.toolbar button:disabled:hover,
-.send-area .send-btn:disabled:hover {
-  background: #3a3a3a !important;
-  color: #777 !important;
 }
 
 .send-area {
@@ -549,23 +457,10 @@ export default {
   word-break: break-all;
 }
 
-.log-time {
-  color: #fcfcfc81;
-  margin-right: 8px;
-}
-
-.log-level {
-  font-weight: bold;
-  margin-right: 8px;
-}
-
-.log-error {
-  background-color: rgba(244, 135, 113, 0.1);
-}
-
-.log-message {
-  color: #d4d4d4;
-}
+.log-time { color: #fcfcfc81; margin-right: 8px; }
+.log-level { font-weight: bold; margin-right: 8px; }
+.log-error { background-color: rgba(244, 135, 113, 0.1); }
+.log-message { color: #d4d4d4; }
 
 /* 设置弹窗样式 */
 .settings-modal {
@@ -638,19 +533,8 @@ export default {
   transition: background-color 0.2s;
 }
 
-.save-btn {
-  background: #0e639c;
-}
-
-.save-btn:hover {
-  background: #0b4f7a;
-}
-
-.cancel-btn {
-  background: #6b6b6b;
-}
-
-.cancel-btn:hover {
-  background: #5a5a5a;
-}
+.save-btn { background: #0e639c; }
+.save-btn:hover { background: #0b4f7a; }
+.cancel-btn { background: #6b6b6b; }
+.cancel-btn:hover { background: #5a5a5a; }
 </style>
