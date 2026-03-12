@@ -10,7 +10,7 @@
       </span>
       <div class="window-controls">
         <button @click="toggleAlwaysOnTop" :class="{ active: isAlwaysOnTop }" title="窗口置顶">📌</button>
-        <button @click="toggleMiniMode" :class="{ active: miniMode }" title="迷你模式">🗗</button>
+        <button @click="toggleMiniMode" :class="{ active: miniMode }" title="迷你模式 (双击退出)">🗗</button>
         <button @click="minimizeWindow" title="最小化">─</button>
         <button @click="closeWindow" title="关闭">✕</button>
       </div>

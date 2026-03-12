@@ -447,8 +447,27 @@ export default {
   font-size: 12px;
 }
 
-.log-container::-webkit-scrollbar {
+/* 迷你模式下日志容器可拖动 */
+/* .log-monitor.mini-mode .log-container {
+  -webkit-app-region: drag;
+} */
+
+/* 迷你模式下隐藏滚动条（保留鼠标滚轮滚动） */
+.log-monitor.mini-mode .log-container::-webkit-scrollbar {
   display: none;
+}
+
+/* 默认显示滚动条（可根据需要调整） */
+.log-container::-webkit-scrollbar {
+  width: 8px;
+  background: #2a2a2a;
+}
+.log-container::-webkit-scrollbar-thumb {
+  background: #4a4a4a;
+  border-radius: 4px;
+}
+.log-container::-webkit-scrollbar-thumb:hover {
+  background: #5a5a5a;
 }
 
 .log-entry {
