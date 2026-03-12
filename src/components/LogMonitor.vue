@@ -1,7 +1,7 @@
 <template>
   <div class="log-monitor">
     <div class="toolbar">
-      <span>服务器端点: {{ serverUrl }}</span>
+      <span>服务器: {{ serverUrl }}</span>
       <!-- 合并后的连接/断开按钮 -->
       <button class="action-btn" :class="{
         'connect-btn': status === 0,
@@ -45,7 +45,7 @@
       <div class="settings-dialog">
         <h3>设置</h3>
         <div class="form-item">
-          <label>服务器端点：</label>
+          <label>Server：</label>
           <input type="text" v-model="tempServerUrl" placeholder="例如 ws://example.com/endpoint" />
         </div>
         <div class="form-item">
@@ -157,6 +157,8 @@ export default {
         connectHeaders: {
           token: `Bearer ${this.token}`,
         },
+        heartbeatIncoming: 10000,
+        heartbeatOutgoing: 10000,
         connectionTimeout: 5000,
         reconnectDelay: 1000,
         debug: (msg) => {
@@ -229,13 +231,15 @@ export default {
           });
         },
 
+        // 在 methods 外部（或内部）的 stompClient 配置中
         onHeartbeatReceived: () => {
           this.retryCount = 0;
-          this.addLog({
-            time: new Date().toLocaleString(),
-            level: "INFO",
-            message: "心跳已接收",
-          });
+          // this.addLog({
+          //   time: new Date().toLocaleString(),
+          //   level: "INFO",
+          //   message: "心跳已接收",
+          // });
+          this.$emit('heartbeat-received');  // 新增：通知父组件心跳收到
         },
 
         onHeartbeatLost: () => {
@@ -245,6 +249,7 @@ export default {
             message: "心跳已丢失",
           });
           if (++this.retryCount >= this.maxRetries) this.disconnect();
+          this.$emit('heartbeat-lost');      // 新增：通知父组件心跳丢失
         },
 
         onStompError: (frame) => {
@@ -388,9 +393,12 @@ export default {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: nowrap;      /* 改为 nowrap，禁止换行 */
-  overflow: hidden;       /* 允许水平滚动 */
-  white-space: nowrap;    /* 防止内部文本换行（可选） */
+  flex-wrap: nowrap;
+  /* 改为 nowrap，禁止换行 */
+  overflow: hidden;
+  /* 允许水平滚动 */
+  white-space: nowrap;
+  /* 防止内部文本换行（可选） */
 }
 
 .toolbar span {
