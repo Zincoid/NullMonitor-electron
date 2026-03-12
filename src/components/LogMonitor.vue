@@ -276,7 +276,7 @@ export default {
           this.addLog({
             time: new Date().toLocaleString(),
             level: "ERROR",
-            message: "WebSocket 错误: " + (event.message || "Unknown error."),
+            message: "WebSocket 错误: " + (event.message || "Unknown WS error"),
           });
           if (++this.retryCount >= this.maxRetries) this.disconnect();
         },
@@ -388,7 +388,9 @@ export default {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;      /* 改为 nowrap，禁止换行 */
+  overflow: hidden;       /* 允许水平滚动 */
+  white-space: nowrap;    /* 防止内部文本换行（可选） */
 }
 
 .toolbar span {
