@@ -13,7 +13,7 @@ function createWindow() {
     width: 800,
     height: 600,
     minWidth: 115,   // 最小宽度
-  minHeight: 115,  // 最小高度
+    minHeight: 115,  // 最小高度
     frame: false,                // 无边框窗口
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'), // 预加载脚本

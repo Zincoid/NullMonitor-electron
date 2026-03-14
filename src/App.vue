@@ -15,18 +15,10 @@
         <button @click="closeWindow" title="关闭">✕</button>
       </div>
     </div>
-    <LogMonitor
-      ref="logMonitor"
-      class="log-monitor"
-      :mini-mode="miniMode"
-      @update:user-id="handleUserIdUpdate"
-      @update:user-name="handleUserNameUpdate"
-      @update:server-url="handleServerUrlUpdate"
-      @update:status="handleStatusUpdate"
-      @heartbeat-received="onHeartbeatReceived"
-      @heartbeat-lost="onHeartbeatLost"
-      @exit-mini="exitMiniMode"
-    />
+    <LogMonitor ref="logMonitor" class="log-monitor" :mini-mode="miniMode" @update:user-id="handleUserIdUpdate"
+      @update:user-name="handleUserNameUpdate" @update:server-url="handleServerUrlUpdate"
+      @update:status="handleStatusUpdate" @heartbeat-received="onHeartbeatReceived" @heartbeat-lost="onHeartbeatLost"
+      @exit-mini="exitMiniMode" />
   </div>
 </template>
 
@@ -236,8 +228,16 @@ body {
 }
 
 @keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.3); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.3);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 </style>
