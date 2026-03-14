@@ -6,4 +6,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
     closeWindow: () => ipcRenderer.send('window-close'),
     setAlwaysOnTop: (flag) => ipcRenderer.invoke('set-always-on-top', flag),
     setWindowOpacity: (opacity) => ipcRenderer.send('set-window-opacity', opacity),
+    setLockedMode: (locked) => ipcRenderer.send('set-locked-mode', locked),
 });

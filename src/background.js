@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, screen } from 'electron';
 import path from 'path';
 
 // 开发环境下启用热重载
@@ -7,6 +7,8 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 let win = null;
+let lockModeTimer = null;
+let lockModeActive = false;
 
 function createWindow() {
   win = new BrowserWindow({
@@ -44,6 +46,47 @@ function createWindow() {
   ipcMain.on('set-window-opacity', (event, opacity) => {
     win.setOpacity(opacity);
   });
+
+  // 处理锁定模式切换
+  ipcMain.on('set-locked-mode', (event, locked) => {
+    if (!win) return;
+    lockModeActive = locked;
+    if (locked) {
+      // 启动定时器，每50ms检测鼠标位置并设置忽略鼠标事件
+      if (lockModeTimer) clearInterval(lockModeTimer);
+      lockModeTimer = setInterval(() => {
+        if (!win || !lockModeActive) return;
+        const cursorPoint = screen.getCursorScreenPoint();
+        const windowBounds = win.getBounds();
+        // 计算锁定按钮区域 (右上角 24*24, 边距8px)
+        const buttonSize = 24;
+        const margin = 8;
+        const buttonRect = {
+          x: windowBounds.x + windowBounds.width - buttonSize - margin,
+          y: windowBounds.y + margin,
+          width: buttonSize,
+          height: buttonSize,
+        };
+        // 判断鼠标是否在按钮区域内
+        const mouseInside = (
+          cursorPoint.x >= buttonRect.x &&
+          cursorPoint.x <= buttonRect.x + buttonRect.width &&
+          cursorPoint.y >= buttonRect.y &&
+          cursorPoint.y <= buttonRect.y + buttonRect.height
+        );
+        // 设置忽略鼠标事件：当鼠标不在按钮区域内时忽略，使得点击穿透
+        win.setIgnoreMouseEvents(!mouseInside, { forward: true });
+      }, 50);
+    } else {
+      // 关闭锁定模式：清除定时器，恢复鼠标事件
+      if (lockModeTimer) {
+        clearInterval(lockModeTimer);
+        lockModeTimer = null;
+      }
+      win.setIgnoreMouseEvents(false);
+    }
+  });
+
 }
 
 app.whenReady().then(() => {
