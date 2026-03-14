@@ -39,17 +39,11 @@ function createWindow() {
     win.close();
   });
   ipcMain.handle('set-always-on-top', (event, flag) => {
-    // const win = BrowserWindow.fromWebContents(event.sender);
-    if (win) {
-      win.setAlwaysOnTop(flag);
-    }
+    win.setAlwaysOnTop(flag);
   });
   ipcMain.on('set-window-opacity', (event, opacity) => {
-  // const win = BrowserWindow.getFocusedWindow();
-  if (win) {
     win.setOpacity(opacity);
-  }
-});
+  });
 }
 
 app.whenReady().then(() => {
