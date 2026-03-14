@@ -53,7 +53,7 @@
       <div class="settings-dialog">
         <h3>设置</h3>
         <div class="form-item">
-          <label>Server：</label>
+          <label>Server URL：</label>
           <input type="text" v-model="tempServerUrl" placeholder="例如 ws://example.com/endpoint" />
         </div>
         <div class="form-item">
@@ -703,7 +703,6 @@ export default {
   background: #3a3a3a;
   height: 4px;
   border-radius: 2px;
-  -webkit-appearance: none;
 }
 
 .form-item input[type="range"]::-webkit-slider-thumb {
