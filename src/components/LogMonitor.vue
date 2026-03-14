@@ -492,7 +492,6 @@ export default {
 
 /* 迷你模式下的通用按钮样式 */
 .mini-exit-button,
-.drag-handle,
 .mini-lock-button {
   position: absolute;
   width: 24px;
@@ -517,9 +516,24 @@ export default {
 }
 
 .drag-handle {
-  left: 8px;
+  position: absolute;
   bottom: 8px;
-  -webkit-app-region: drag;
+  left: 8px;
+  right: 8px;
+  width: auto;
+  height: 24px;
+  background: rgba(60, 60, 60, 0.8);
+  color: #fff;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  user-select: none;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  -webkit-app-region: drag;  /* 可拖动区域 */
   cursor: grab;
 }
 
@@ -529,7 +543,7 @@ export default {
 }
 
 .mini-lock-button.locked {
-  background: rgba(200, 70, 70, 0.9);
+  background: rgba(100, 100, 100, 0.9);
 }
 
 /* 锁定时红色背景 */
