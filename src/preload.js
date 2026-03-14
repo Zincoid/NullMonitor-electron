@@ -5,5 +5,5 @@ contextBridge.exposeInMainWorld('electronAPI', {
     minimizeWindow: () => ipcRenderer.send('window-minimize'),
     closeWindow: () => ipcRenderer.send('window-close'),
     setAlwaysOnTop: (flag) => ipcRenderer.invoke('set-always-on-top', flag),
-    setWindowOpacity: (opacity) => ipcRenderer.send('window-opacity', opacity),
+    setWindowOpacity: (opacity) => ipcRenderer.send('set-window-opacity', opacity),
 });

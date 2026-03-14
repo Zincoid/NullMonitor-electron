@@ -44,7 +44,7 @@ function createWindow() {
       win.setAlwaysOnTop(flag);
     }
   });
-  ipcMain.on('window-opacity', (event, opacity) => {
+  ipcMain.on('set-window-opacity', (event, opacity) => {
   // const win = BrowserWindow.getFocusedWindow();
   if (win) {
     win.setOpacity(opacity);
