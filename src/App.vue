@@ -33,7 +33,7 @@ export default {
       childUserId: null,
       childUserName: null,
       childServerUrl: "",
-      childStatus: 0, // 0:未连接, 1:连接中, 2:已连接
+      childStatus: 0,  // 0:未连接, 1:连接中, 2:已连接
       isAlwaysOnTop: false,
       heartState: 'normal',
       miniMode: false,           // 迷你模式状态
@@ -135,7 +135,6 @@ export default {
 </script>
 
 <style>
-/* 样式保持不变 */
 * {
   margin: 0;
   padding: 0;

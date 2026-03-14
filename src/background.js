@@ -3,7 +3,7 @@ import path from 'path';
 
 // 开发环境下启用热重载
 if (process.env.NODE_ENV === 'development') {
-  require('electron-devtools-installer'); // 可选
+  require('electron-devtools-installer');  // 可选
 }
 
 let win = null;
@@ -18,7 +18,7 @@ function createWindow() {
     minHeight: 115,  // 最小高度
     frame: false,                // 无边框窗口
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'), // 预加载脚本
+      preload: path.join(__dirname, 'preload.js'),  // 预加载脚本
       contextIsolation: true,    // 启用上下文隔离
       nodeIntegration: false,
     },

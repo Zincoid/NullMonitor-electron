@@ -37,18 +37,18 @@
       </div>
     </div>
 
-    <!-- 迷你模式下的控制按钮（新增锁定按钮） -->
+    <!-- 迷你模式下的控制按钮 -->
     <template v-if="miniMode">
       <!-- 退出按钮（左上角），锁定时隐藏 -->
       <div v-if="!locked" class="mini-exit-button" @click="exitMiniMode" title="退出迷你模式">
         ⤢
       </div>
-      <!-- 拖动按钮（右上角），锁定时隐藏 -->
+      <!-- 拖动按钮（下方），锁定时隐藏 -->
       <div v-if="!locked" class="drag-handle" title="拖动此区域移动窗口">
         ⠿
       </div>
-      <!-- 锁定/解锁按钮（左下角），始终显示 -->
-      <div class="mini-lock-button" :class="{ locked: locked }" @click="toggleLock" title="锁定/解锁窗口点击穿透">
+      <!-- 锁定/解锁按钮（右上角），始终显示 -->
+      <div class="mini-lock-button" :class="{ locked: locked }" @click="toggleLock" title="锁定/解锁">
         {{ locked ? '🔒' : '🔓' }}
       </div>
     </template>
@@ -264,7 +264,7 @@ export default {
       this.stompClient.publish({ destination: "/ws/invoke", body: this.sendText, headers: { "content-type": "text/plain" } });
     },
     exitMiniMode() { this.$emit('exit-mini'); },
-    // 新增：切换锁定模式
+    // 切换锁定模式方法
     toggleLock() {
       this.locked = !this.locked;
       // 通知主进程启用/禁用锁定模式（点击穿透）
@@ -546,7 +546,6 @@ export default {
   background: rgba(100, 100, 100, 0.9);
 }
 
-/* 锁定时红色背景 */
 .log-monitor.mini-mode:hover .mini-exit-button,
 .log-monitor.mini-mode:hover .drag-handle,
 .log-monitor.mini-mode:hover .mini-lock-button {
