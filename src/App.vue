@@ -15,10 +15,19 @@
         <button @click="closeWindow" title="关闭">✕</button>
       </div>
     </div>
-    <LogMonitor ref="logMonitor" class="log-monitor" :mini-mode="miniMode" @update:user-id="handleUserIdUpdate"
-      @update:user-name="handleUserNameUpdate" @update:server-url="handleServerUrlUpdate"
-      @update:status="handleStatusUpdate" @heartbeat-received="onHeartbeatReceived" @heartbeat-lost="onHeartbeatLost"
-      @exit-mini="exitMiniMode" />
+    <LogMonitor
+      ref="logMonitor"
+      class="log-monitor"
+      :mini-mode="miniMode"
+      @update:user-id="handleUserIdUpdate"
+      @update:user-name="handleUserNameUpdate"
+      @update:server-url="handleServerUrlUpdate"
+      @update:status="handleStatusUpdate"
+      @update:mini-opacity="handleMiniOpacityUpdate"
+      @heartbeat-received="onHeartbeatReceived"
+      @heartbeat-lost="onHeartbeatLost"
+      @exit-mini="exitMiniMode"
+    />
   </div>
 </template>
 
@@ -38,6 +47,7 @@ export default {
       heartState: 'normal',
       miniMode: false,           // 迷你模式状态
       prevAlwaysOnTop: false,    // 进入迷你模式前保存的置顶状态
+      miniOpacity: 1.0,          // 迷你模式透明度（默认不透明）
     };
   },
   computed: {
@@ -70,6 +80,14 @@ export default {
         this.heartState = 'normal';
       }
     },
+    // 接收子组件传递的透明度更新
+    handleMiniOpacityUpdate(val) {
+      this.miniOpacity = val;
+      if (this.miniMode) {
+        // 如果在迷你模式下，立即应用新透明度
+        window.electronAPI?.setWindowOpacity?.(val);
+      }
+    },
     minimizeWindow() {
       window.electronAPI.minimizeWindow();
     },
@@ -92,12 +110,16 @@ export default {
           window.electronAPI.setAlwaysOnTop(true);
           this.isAlwaysOnTop = true;
         }
+        // 应用当前透明度
+        window.electronAPI?.setWindowOpacity?.(this.miniOpacity);
       } else {
         // 退出迷你模式：恢复之前保存的置顶状态
         if (window.electronAPI?.setAlwaysOnTop) {
           window.electronAPI.setAlwaysOnTop(this.prevAlwaysOnTop);
         }
         this.isAlwaysOnTop = this.prevAlwaysOnTop;
+        // 恢复不透明
+        window.electronAPI?.setWindowOpacity?.(1.0);
       }
       this.miniMode = newMode;
     },
@@ -122,6 +144,7 @@ export default {
 </script>
 
 <style>
+/* 样式保持不变 */
 * {
   margin: 0;
   padding: 0;
@@ -228,16 +251,8 @@ body {
 }
 
 @keyframes pulse {
-  0% {
-    transform: scale(1);
-  }
-
-  50% {
-    transform: scale(1.3);
-  }
-
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
 }
 </style>

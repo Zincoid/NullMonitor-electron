@@ -48,7 +48,7 @@
       </div>
     </template>
 
-    <!-- 设置弹窗 -->
+    <!-- 设置弹窗（增加了透明度滑块） -->
     <div v-if="showSettings" class="settings-modal" @click.self="closeSettings">
       <div class="settings-dialog">
         <h3>设置</h3>
@@ -59,6 +59,11 @@
         <div class="form-item">
           <label>Token：</label>
           <input type="text" v-model="tempToken" placeholder="登录 http://nullbot.zincoid.online/ 获取" />
+        </div>
+        <!-- 新增：迷你模式透明度滑块 -->
+        <div class="form-item">
+          <label>Mini Opacity：{{ miniOpacity.toFixed(2) }}</label>
+          <input type="range" min="0.1" max="1.0" step="0.05" v-model.number="miniOpacity" @input="onOpacityChange" />
         </div>
         <div class="dialog-actions">
           <button @click="saveSettings" class="save-btn">保存</button>
@@ -97,6 +102,8 @@ export default {
       tempToken: "",
       tempServerUrl: "",
       autoScroll: localStorage.getItem("log-monitor-autoScroll") !== "false",
+      // 新增：迷你模式透明度，从localStorage读取，默认1.0
+      miniOpacity: parseFloat(localStorage.getItem("log-monitor-miniOpacity")) || 1.0,
     };
   },
   computed: {
@@ -122,6 +129,7 @@ export default {
     autoScroll(newVal) {
       localStorage.setItem("log-monitor-autoScroll", newVal);
     },
+    // 监控miniMode变化，用于日志提示
     miniMode(newVal, oldVal) {
       if (newVal === oldVal) return;
       if (newVal) {
@@ -140,6 +148,13 @@ export default {
     },
   },
   methods: {
+    // 透明度滑块变化时的处理
+    onOpacityChange() {
+      // 实时保存到localStorage
+      localStorage.setItem("log-monitor-miniOpacity", this.miniOpacity);
+      // 向父组件发送更新事件，父组件会根据当前模式决定是否应用
+      this.$emit("update:mini-opacity", this.miniOpacity);
+    },
     handleConnectDisconnect() {
       if (this.status === 0) {
         this.connect();
@@ -160,6 +175,7 @@ export default {
       this.serverUrl = this.tempServerUrl;
       localStorage.setItem("log-monitor-token", this.token);
       localStorage.setItem("log-monitor-serverUrl", this.serverUrl);
+      // 透明度已通过滑块实时保存，无需再次保存
       if (this.status !== 0) {
         this.disconnect();
         this.addLog({
@@ -351,7 +367,6 @@ export default {
         headers: { "content-type": "text/plain" },
       });
     },
-    // 退出迷你模式（由按钮触发）
     exitMiniMode() {
       this.$emit('exit-mini');
     },
@@ -359,6 +374,8 @@ export default {
   beforeMount() {
     this.$emit("update:server-url", this.serverUrl);
     this.$emit("update:status", this.status);
+    // 初始化时向父组件发送当前透明度
+    this.$emit("update:mini-opacity", this.miniOpacity);
   },
   beforeUnmount() {
     if (this.stompClient) {
@@ -369,6 +386,7 @@ export default {
 </script>
 
 <style scoped>
+/* 样式与之前相同，只添加滑块样式 */
 .log-monitor {
   flex: 1;
   display: flex;
@@ -666,7 +684,7 @@ export default {
   color: #aaa;
 }
 
-.form-item input {
+.form-item input[type="text"] {
   width: 100%;
   background: #3a3a3a;
   border: 1px solid #555;
@@ -675,6 +693,26 @@ export default {
   border-radius: 4px;
   font-size: 13px;
   box-sizing: border-box;
+}
+
+/* 滑块样式 */
+.form-item input[type="range"] {
+  width: 100%;
+  margin: 5px 0;
+  cursor: pointer;
+  background: #3a3a3a;
+  height: 4px;
+  border-radius: 2px;
+  -webkit-appearance: none;
+}
+
+.form-item input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #0e639c;
+  cursor: pointer;
 }
 
 .dialog-actions {
