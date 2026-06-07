@@ -183,9 +183,9 @@ export default {
           this.stompClient.subscribe("/user/queue/invoke", (message) => {
             try {
               const result = JSON.parse(message.body);
-              const level = result.code === 200 ? "INFO" : "ERROR";
+              const level = result.code === 1 ? "INFO" : "ERROR";
               let displayMsg = result.message;
-              if (result.data && result.data.result) displayMsg += `\n${result.data.result}`;
+              if (result.data) displayMsg += `\n${result.data}`;
               this.addLog({ time: new Date().toLocaleString(), level: level, message: displayMsg });
             } catch (e) {
               this.addLog({ time: new Date().toLocaleString(), level: "ERROR", message: `解析调用响应失败 - ${e.message}` });
