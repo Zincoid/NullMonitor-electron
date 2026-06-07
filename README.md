@@ -2,25 +2,25 @@
 
 ## Project setup
 
-```bash
+```sh
 npm install
 ```
 
 ### Compiles and hot-reloads for development
 
-```bash
+```sh
 npm run serve
 ```
 
 ### Compiles and minifies for production
 
-```bash
+```sh
 npm run build
 ```
 
 ### Lints and fixes files
 
-```bash
+```sh
 npm run lint
 ```
 
