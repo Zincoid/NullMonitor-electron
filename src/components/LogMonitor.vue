@@ -1,4 +1,3 @@
-<!-- components/LogMonitor.vue (完整修改后) -->
 <template>
   <div class="log-monitor" :class="{ 'mini-mode': miniMode }" :style="{ position: miniMode ? 'relative' : 'static' }">
     <!-- 工具栏（迷你模式下隐藏） -->
