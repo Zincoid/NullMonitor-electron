@@ -2,7 +2,7 @@
   <div id="app">
     <div v-if="!miniMode" class="title-bar">
       <span class="title">
-        Null Monitor v1.0.0 - {{ childUserId ? `${childUserName}(${childUserId})` : '' }}
+        Null Monitor v1.0.1 - {{ childUserId ? `${childUserName}(${childUserId})` : '' }}
         [ <span :style="{ color: statusColor }">{{ statusText }}</span> ]
         <span v-if="childStatus === 2" class="heart-icon" :class="heartState">
           {{ heartState === 'broken' ? '💔' : '❤️' }}
